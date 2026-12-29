@@ -1,0 +1,204 @@
+.instrumentation-view {
+  display: grid;
+  gap: 1rem;
+}
+
+.instrumentation-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.instrumentation-metrics > div {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.55rem;
+  background: #f5f7f3;
+}
+
+.instrumentation-metrics dt,
+.instrumentation-metrics dd + dd,
+.instrumentation-failures p,
+.instrumentation-total-latency small,
+.instrumentation-run-times dt,
+.instrumentation-attempt header p,
+.waterfall small {
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+
+.instrumentation-metrics dt + dd {
+  margin-block: 0.26rem;
+  font-size: 1.34rem;
+  font-weight: 650;
+}
+
+.instrumentation-metrics dd,
+.instrumentation-total-latency strong,
+.waterfall td {
+  font-variant-numeric: tabular-nums;
+}
+
+.instrumentation-failures {
+  margin-top: 1rem;
+}
+
+.instrumentation-failures h3,
+.instrumentation-attempt h3 {
+  font-size: 0.9rem;
+}
+
+.instrumentation-failures ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0;
+  margin: 0.45rem 0 0;
+  list-style: none;
+}
+
+.instrumentation-failures li {
+  padding: 0.3rem 0.53rem;
+  border-radius: 0.35rem;
+  background: #f9eae7;
+  color: var(--error);
+  font-size: 0.77rem;
+}
+
+.instrumentation-failures strong {
+  margin-inline-start: 0.3rem;
+}
+
+.instrumentation-failures p {
+  margin-top: 0.3rem;
+}
+
+.instrumentation-run-toggle {
+  grid-template-columns: minmax(0, 1fr) auto minmax(4.6rem, auto) 1rem;
+}
+
+.instrumentation-total-latency {
+  display: grid;
+  gap: 0.12rem;
+  margin-inline-end: 0.35rem;
+  text-align: right;
+}
+
+.instrumentation-run-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  overflow-wrap: anywhere;
+}
+
+.instrumentation-run-times dd {
+  margin-top: 0.18rem;
+  font-weight: 600;
+}
+
+.instrumentation-attempt {
+  margin-top: 1rem;
+}
+
+.instrumentation-attempt header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.45rem;
+  gap: 0.45rem;
+}
+
+.waterfall-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: var(--surface);
+}
+
+.waterfall {
+  width: 100%;
+  min-width: 35rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.waterfall th,
+.waterfall td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.waterfall tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+.waterfall th:first-child {
+  width: 43%;
+}
+
+.waterfall th:last-child {
+  width: 6.1rem;
+}
+
+.waterfall th[scope="row"] {
+  font-weight: 600;
+}
+
+.waterfall small {
+  display: block;
+  margin-top: 0.12rem;
+  font-weight: 400;
+}
+
+.waterfall-axis {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.waterfall-axis span + span {
+  float: right;
+}
+
+.waterfall-track {
+  position: relative;
+  overflow: hidden;
+  height: 1rem;
+  padding-inline-end: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    #eef2ed 0,
+    #eef2ed 1px,
+    transparent 1px,
+    transparent 25%
+  );
+  border-inline-end: 1px solid #eef2ed;
+}
+
+.waterfall-bar {
+  position: absolute;
+  inset-block: 0.16rem;
+  min-width: 2px;
+  border-radius: 0.2rem;
+  background: #729684;
+}
+
+.waterfall-bar.agent_execution {
+  background: var(--accent);
+}
+
+.waterfall-bar.llm_call {
+  background: #7054a0;
+}
+
+.waterfall-bar.tool_call {
+  background: #54739b;
+}
+
+.waterfall-bar.failed,
+.waterfall-bar.error {
+  background: var(--error);
+}

@@ -1,0 +1,161 @@
+.manager-card {
+  border: 1px solid var(--border);
+  border-radius: 0.58rem;
+  padding: 0.74rem;
+  margin-top: 0.65rem;
+}
+
+.manager-card h3 {
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+}
+
+.manager-date {
+  display: block;
+  margin-top: 0.36rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.manager-amounts,
+.run-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.manager-amounts dt,
+.run-meta dt {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.manager-amounts dd,
+.run-meta dd {
+  margin-top: 0.17rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.manager-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.manager-buttons > :first-child {
+  margin-right: auto;
+}
+
+.order-items,
+.run-action {
+  padding-left: 0;
+  list-style: none;
+}
+
+.order-items {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.order-items:empty {
+  margin: 0;
+}
+
+.run-meta,
+.run-amounts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.run-meta {
+  margin: 0 0 0.65rem;
+}
+
+.run-impact {
+  margin-top: 0.65rem;
+  background: #eaf3eb;
+  border-radius: 0.5rem;
+  padding: 0.65rem;
+}
+
+.run-impact .manager-amounts {
+  margin: 0;
+}
+
+.run-impact .manager-amounts dd {
+  font-size: 1.05rem;
+}
+
+.attributed-profit {
+  margin-top: 0.65rem;
+  overflow-x: auto;
+}
+
+.attributed-profit p {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.attributed-profit table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.attributed-profit :is(th, td) {
+  padding: 0.34rem 0.25rem;
+}
+
+.attributed-profit th:first-child {
+  text-align: left;
+}
+
+.attributed-profit tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.attempt ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.run-action {
+  padding-block: 0.45rem;
+}
+
+.run-action-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.run-status.approved {
+  background: #e5f2e8;
+  color: #1f6546;
+}
+
+.run-status.awaiting_approval {
+  background: #faf0da;
+  color: #715214;
+}
+
+.run-status.rejected {
+  background: #f9eae7;
+  color: var(--error);
+}
+
+.evaluation-step + .evaluation-step {
+  border-top: 1px solid var(--border);
+}
