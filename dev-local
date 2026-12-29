@@ -1,0 +1,130 @@
+#!/bin/sh
+set -eu
+
+cd "$(dirname "$0")"
+project_dir=$(pwd -P)
+db_path="$project_dir/data/vending.sqlite"
+vite="$project_dir/frontend/node_modules/vite/bin/vite.js"
+
+service_pid() {
+    name=$1
+    [ -f "logs/$name.pid" ] || return 1
+    pid=$(cat "logs/$name.pid")
+    case "$pid" in ''|*[!0-9]*) return 1 ;; esac
+    command_line=$(ps -p "$pid" -o command= 2>/dev/null) || return 1
+    case "$name:$command_line" in
+        "backend:$project_dir/bin/vending serve "*|"frontend:"*" $vite --host "*)
+            printf '%s\n' "$pid" ;;
+        *) return 1 ;;
+    esac
+}
+
+stop_service() {
+    if pid=$(service_pid "$1"); then
+        kill -TERM "$pid" || return 1
+        for attempt in $(seq 1 75); do
+            if ! service_pid "$1" >/dev/null; then break; fi
+            sleep 0.2
+        done
+        if service_pid "$1" >/dev/null; then
+            printf '%s is still stopping (PID %s).\n' "$1" "$pid" >&2
+            return 1
+        fi
+    fi
+    rm -f "logs/$1.pid"
+}
+
+stop_services() {
+    result=0
+    stop_service frontend || result=1
+    stop_service backend || result=1
+    return "$result"
+}
+
+ready() {
+    for attempt in $(seq 1 60); do
+        if pid=$(service_pid "$1") && lsof -nP -a -p "$pid" -iTCP:"$2" -sTCP:LISTEN -t >/dev/null &&
+            curl -fsS --max-time 1 "http://127.0.0.1:$2/api/state" >/dev/null 2>&1; then
+            return 0
+        fi
+        sleep 0.2
+    done
+    printf '%s did not start. See %s/logs/%s.log.\n' "$1" "$project_dir" "$1" >&2
+    return 1
+}
+
+prepare() {
+    if [ ! -s "$db_path" ] || [ ! -f "$vite" ]; then
+        printf 'An existing database and installed frontend dependencies are required.\n' >&2
+        exit 1
+    fi
+    node_bin=$(command -v node || true)
+    if [ -z "$node_bin" ]; then
+        node_bin="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node"
+    fi
+    if [ ! -x "$node_bin" ]; then
+        printf 'Node.js is required to start Vite.\n' >&2
+        exit 1
+    fi
+    command -v python3 >/dev/null || { printf 'Python 3 is required to detach the services.\n' >&2; exit 1; }
+    if [ "${VENDING_DECISION_PROVIDER:-groq}" != fixture ] && [ -z "${GROQ_API_KEY:-}" ]; then
+        printf 'Run from the shell that exports GROQ_API_KEY.\n' >&2
+        exit 1
+    fi
+    make backend-build
+}
+
+launch() {
+    directory=$1
+    log_file=$2
+    shift 2
+    python3 - "$directory" "$log_file" "$@" <<'PY'
+import subprocess
+import sys
+
+directory, log_path, *command = sys.argv[1:]
+with open(log_path, "ab", buffering=0) as log:
+    process = subprocess.Popen(
+        command, cwd=directory, stdin=subprocess.DEVNULL,
+        stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+    )
+print(process.pid)
+PY
+}
+
+start_services() {
+    if lsof -nP -iTCP:8080 -iTCP:5173 -sTCP:LISTEN -t | grep -q .; then
+        printf 'Port 8080 or 5173 is already in use.\n' >&2
+        exit 1
+    fi
+
+    umask 077
+    mkdir -p logs
+    pid=$(launch "$project_dir" logs/backend.log env VENDING_LOG_LEVEL="${VENDING_LOG_LEVEL:-DEBUG}" \
+        "$project_dir/bin/vending" serve -addr 127.0.0.1:8080 -db "$db_path")
+    printf '%s\n' "$pid" >logs/backend.pid
+    if ! ready backend 8080; then
+        stop_services
+        return 1
+    fi
+
+    if ! pid=$(launch "$project_dir/frontend" logs/frontend.log env -u GROQ_API_KEY \
+        VITE_API_TARGET=http://127.0.0.1:8080 "$node_bin" "$vite" --host 127.0.0.1 --port 5173 --strictPort); then
+        stop_services
+        return 1
+    fi
+    printf '%s\n' "$pid" >logs/frontend.pid
+    if ! ready frontend 5173; then
+        stop_services
+        return 1
+    fi
+
+    printf '%s\n' 'Backend http://127.0.0.1:8080' 'Frontend http://127.0.0.1:5173'
+}
+
+case "${1:-}" in
+    start) prepare; start_services ;;
+    stop) stop_services ;;
+    restart) prepare; stop_services; start_services ;;
+    *) printf 'Usage: %s {start|stop|restart}\n' "$0" >&2; exit 2 ;;
+esac
